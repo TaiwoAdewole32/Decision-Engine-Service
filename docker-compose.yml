@@ -1,3 +1,7 @@
+# Full stack. First run trains the model (downloads ~11 MB of HMDA data):
+#   docker compose --profile train run --rm trainer
+#   docker compose up --build
+# Decision API :8080 (Swagger at /swagger-ui.html) · ML service :8000 · MLflow UI :5000
 services:
   db:
     image: postgres:17
@@ -14,18 +18,58 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
 
+  mlflow:
+    build: ./infra/mlflow
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts mlflow,mlflow:5000,localhost,localhost:5000,127.0.0.1,127.0.0.1:5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflowdata:/mlflow
+
+  # One-off training job: docker compose --profile train run --rm trainer [--state GA --year 2023]
+  trainer:
+    profiles: [train]
+    build:
+      context: .
+      dockerfile: services/ml-service/Dockerfile
+      target: trainer
+    command: ["train", "--data-dir", "/data", "--out", "/artifacts", "--mlflow-uri", "http://mlflow:5000"]
+    depends_on:
+      - mlflow
+    volumes:
+      - ./ml/data:/data
+      - ./ml/artifacts/baseline:/artifacts
+
+  ml-service:
+    build:
+      context: .
+      dockerfile: services/ml-service/Dockerfile
+      target: runtime
+    volumes:
+      - ./ml/artifacts/baseline:/models:ro
+    ports:
+      - "8000:8000"
+
   api:
     build: ./ruleengine
     depends_on:
       db:
+        condition: service_healthy
+      ml-service:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: postgres
       DB_URL: jdbc:postgresql://db:5432/fairloan
       DB_USER: fairloan
       DB_PASSWORD: fairloan
+      ML_SERVICE_URL: http://ml-service:8000
     ports:
       - "8080:8080"
 
 volumes:
   pgdata:
+  mlflowdata:
