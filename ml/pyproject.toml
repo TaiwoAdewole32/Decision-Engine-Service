@@ -1,0 +1,38 @@
+[project]
+name = "fairloan"
+version = "0.1.0"
+description = "Training and fairness-evaluation pipeline for the Fair-Loan decision engine (CFPB HMDA data)"
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=2.2",
+    "numpy>=2.0",
+    "scikit-learn>=1.6",
+    "lightgbm>=4.5",
+    "pandera>=0.24",
+    "joblib>=1.4",
+    "requests>=2.32",
+]
+
+[project.optional-dependencies]
+tracking = ["mlflow>=3.0"]  # full package: includes the SQLite/SQL tracking store MLflow 3 requires
+dev = ["pytest>=8", "hypothesis>=6.100", "ruff>=0.8", "mypy>=1.13"]
+
+[project.scripts]
+fairloan = "fairloan.cli:main"
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
