@@ -9,6 +9,7 @@ import com.taiade.ruleengine.domain.rule.RuleEngine;
 import com.taiade.ruleengine.persistence.DecisionRecord;
 import com.taiade.ruleengine.persistence.DecisionRecordRepository;
 import com.taiade.ruleengine.persistence.TraceEntryEmbeddable;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,8 @@ public class DecisionService {
     private final DecisionRecordRepository repository;
     private final Clock clock;
 
+    // Two constructors exist (the other injects a Clock for tests), so Spring needs to be told which one to use.
+    @Autowired
     public DecisionService(RuleEngine engine, DecisionRecordRepository repository) {
         this(engine, repository, Clock.systemUTC());
     }

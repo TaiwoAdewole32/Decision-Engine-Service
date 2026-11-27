@@ -1,0 +1,28 @@
+# Local databases (never commit applicant data)
+*.db
+*.sqlite
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ML artifacts: raw data and runs are reproducible from scripts, so keep them out of git
+ml/data/raw/
+ml/data/processed/
+mlruns/
+mlartifacts/
+ml/artifacts/
+
+# Node / Next.js
+node_modules/
+.next/
+
+# Editors / OS
+.idea/
+.DS_Store
+Thumbs.db
