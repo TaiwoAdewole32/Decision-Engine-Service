@@ -1,36 +1,55 @@
-package com.taiade.ruleengine.domain.condition; 
+package com.taiade.ruleengine.domain.condition;
+
 import com.taiade.ruleengine.domain.model.CaseData;
+
 import java.math.BigDecimal;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.function.Function;
+
 /**
  * ComparisonCondition checks one field against one expected value using an operator.
  * Ex: age GREATER_THAN_OR_EQUALS 18, creditScore GREATER_THAN 700, hasLatePayments EQUALS false
  */
-public class ComparisonCondition implements Condition { 
+public class ComparisonCondition implements Condition {
 
-
-    public enum Field{
-        APPLICANT_ID(CaseData::getApplicantId),
-        AGE(CaseData::getAge), 
-        INCOME(CaseData::getIncome),
-        CREDIT_SCORE(CaseData::getCreditScore),
-        DEBT_TO_INCOME(CaseData::getDebtToIncome),
-        HAS_LATE_PAYMENTS(CaseData::getHasLatePayments),
-        REQUESTED_AMOUNT(CaseData::getRequestedAmount);
+    /**
+     * The complete list of facts a rule is allowed to read. There is intentionally no field for
+     * race, ethnicity or sex. {@code sensitive} marks fields that are protected or regulated under
+     * the Equal Credit Opportunity Act (e.g. age) so the rule linter can warn when they are used.
+     */
+    public enum Field {
+        APPLICANT_ID(CaseData::getApplicantId, false),
+        AGE(CaseData::getAge, true),
+        INCOME(CaseData::getIncome, false),
+        CREDIT_SCORE(CaseData::getCreditScore, false),
+        DEBT_TO_INCOME(CaseData::getDebtToIncome, false),
+        HAS_LATE_PAYMENTS(CaseData::getHasLatePayments, false),
+        REQUESTED_AMOUNT(CaseData::getRequestedAmount, false),
+        LOAN_TO_INCOME(CaseData::getLoanToIncome, false),
+        LOAN_PURPOSE(CaseData::getLoanPurpose, false),
+        EMPLOYMENT_STATUS(CaseData::getEmploymentStatus, false);
 
         private final Function<CaseData, Object> extractor;
+        private final boolean sensitive;
 
-        Field(Function<CaseData, Object> extractor) {
+        Field(Function<CaseData, Object> extractor, boolean sensitive) {
             this.extractor = extractor;
+            this.sensitive = sensitive;
         }
 
         public Object extract(CaseData data) {
             return extractor.apply(data);
         }
+
+        public boolean isSensitive() {
+            return sensitive;
+        }
     }
-    private final Field field; //which field is being checked in CaseData?
-    private final Operator operator; //what comparison operator is being used?
-    private final Object expectedValue; //what value are we comparing against?
+
+    private final Field field;
+    private final Operator operator;
+    private final Object expectedValue;
 
     public ComparisonCondition(Field field, Operator operator, Object expectedValue) {
         this.field = field;
@@ -40,54 +59,56 @@ public class ComparisonCondition implements Condition {
 
     @Override
     public boolean evaluate(CaseData caseData) {
-        //Get the actual value from CaseData such as age, income, creditScore, etc.
         Object actualValue = field.extract(caseData);
         if (actualValue == null) {
             return false;
         }
 
         return switch (operator) {
-            case EQUALS -> actualValue.equals(expectedValue);
-            case NOT_EQUALS -> !actualValue.equals(expectedValue);
+            case EQUALS -> valuesEqual(actualValue, expectedValue);
+            case NOT_EQUALS -> !valuesEqual(actualValue, expectedValue);
             case GREATER_THAN -> compareNumbers(actualValue, expectedValue) > 0;
             case LESS_THAN -> compareNumbers(actualValue, expectedValue) < 0;
             case GREATER_THAN_OR_EQUALS -> compareNumbers(actualValue, expectedValue) >= 0;
             case LESS_THAN_OR_EQUALS -> compareNumbers(actualValue, expectedValue) <= 0;
             case CONTAINS -> compareStrings(actualValue, expectedValue);
             case NOT_CONTAINS -> !compareStrings(actualValue, expectedValue);
-            default -> throw new IllegalArgumentException("Unsupported operator: " + operator);
         };
     }
 
     @Override
     public String explain(CaseData caseData) {
-        //Used for logging, debugging, and explaining rule evaluations
         Object actualValue = field.extract(caseData);
         return "Checked " + field + " " + operator + " " + expectedValue + " (actual value: " + actualValue + ")";
     }
 
-    /**
-     * Compares two numbers (actual and expected) after converting them to BigDecimal.
-     * @param actual
-     * @param expected
-     * @return
-     */
-    private int compareNumbers(Object actual, Object expected) {    
+    @Override
+    public Set<Field> referencedFields() {
+        return EnumSet.of(field);
+    }
+
+    /** Numbers compare by value (so 30 equals 30.0); enums compare by name so "AUTO" matches LoanPurpose.AUTO. */
+    private static boolean valuesEqual(Object actual, Object expected) {
+        if (actual instanceof Number && expected instanceof Number) {
+            return compareNumbers(actual, expected) == 0;
+        }
+        if (actual instanceof Enum<?> e && expected instanceof String s) {
+            return e.name().equals(s);
+        }
+        return actual.equals(expected);
+    }
+
+    private static int compareNumbers(Object actual, Object expected) {
         if (!(actual instanceof Number) || !(expected instanceof Number)) {
             throw new IllegalArgumentException("Both actual and expected values must be numbers for comparison.");
         }
-        BigDecimal actualNum = new BigDecimal(actual.toString());
-        BigDecimal expectedNum = new BigDecimal(expected.toString());
-        return actualNum.compareTo(expectedNum);
+        return new BigDecimal(actual.toString()).compareTo(new BigDecimal(expected.toString()));
     }
 
-    private boolean compareStrings(Object actual, Object expected) {
-        if (!(actual instanceof String) || !(expected instanceof String)) {
+    private static boolean compareStrings(Object actual, Object expected) {
+        if (!(actual instanceof String a) || !(expected instanceof String e)) {
             throw new IllegalArgumentException("Both actual and expected values must be strings for CONTAINS operator.");
         }
-        return ((String) actual).contains((String) expected);
+        return a.contains(e);
     }
-
-    
-
 }

@@ -1,19 +1,20 @@
 package com.taiade.ruleengine.domain.rule;
+
 import com.taiade.ruleengine.domain.decision.Decision;
 import com.taiade.ruleengine.domain.model.TraceEntry;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * DecisionContext is the "working memory" while rules are being evaluated/applied.
- * It holds the current decision, score, reasons, and matched rule IDs.
- * 
+ * It holds the current decision, score, reasons, matched rule IDs and the evaluation trace.
  */
-
 public class DecisionContext {
 
-    //Current decision
+    public static final int MIN_SCORE = 0;
+    public static final int MAX_SCORE = 200;
+
     private Decision decision;
     private int score;
     private final List<String> reasons = new ArrayList<>();
@@ -30,7 +31,6 @@ public class DecisionContext {
                 '}';
     }
 
-    
     public Decision getDecision() {
         return decision;
     }
@@ -43,14 +43,9 @@ public class DecisionContext {
         return score;
     }
 
-    public void addScore(int score) {
-        this.score += score;
-       if (this.score < 0) {
-            this.score = 0; // Ensure score doesn't go negative
-        }
-        if (this.score > 200){
-            this.score = 200; // Cap score at 200
-        }
+    /** Adds (or subtracts) points. The running score is clamped to [MIN_SCORE, MAX_SCORE]. */
+    public void addScore(int delta) {
+        this.score = Math.max(MIN_SCORE, Math.min(MAX_SCORE, this.score + delta));
     }
 
     public List<String> getReasons() {
@@ -65,7 +60,6 @@ public class DecisionContext {
         return matchedRulesIDs;
     }
 
-    //Record a specific rule matched
     public void addMatchedRulesID(String ruleID) {
         matchedRulesIDs.add(ruleID);
     }
@@ -74,7 +68,7 @@ public class DecisionContext {
         return trace;
     }
 
-
-
-
+    public void addTrace(TraceEntry entry) {
+        trace.add(entry);
+    }
 }

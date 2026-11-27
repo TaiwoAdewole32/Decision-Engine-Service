@@ -14,8 +14,14 @@ public class AddScoreAction implements RuleAction {
         this.score = score;
     }
 
+    @Override
     public void apply(DecisionContext context){
         //Adds to the running score in the DecisionContext
         context.addScore(score);
+    }
+
+    @Override
+    public String describe() {
+        return (score >= 0 ? "Add " : "Subtract ") + Math.abs(score) + " points";
     }
 }

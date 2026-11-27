@@ -1,6 +1,6 @@
 package com.taiade.ruleengine.domain.rule.action;
 import com.taiade.ruleengine.domain.rule.*;
-import com.taiade.ruleengine.domain.decision.*;;
+import com.taiade.ruleengine.domain.decision.*;
 
 /**
  * SetDecisionAction is something a rule can do when it matches.
@@ -15,9 +15,15 @@ public class SetDecisionAction implements RuleAction {
         this.decision = decision;
     }
 
+    @Override
     public void apply(DecisionContext context){
         //Sets the decision in the DecisionContext
         context.setDecision(decision);
+    }
+
+    @Override
+    public String describe() {
+        return "Set decision to " + decision;
     }
 }
 

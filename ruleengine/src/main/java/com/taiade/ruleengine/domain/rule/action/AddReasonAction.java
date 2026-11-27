@@ -21,5 +21,10 @@ public class AddReasonAction implements RuleAction {
         context.addReason(reason);
     }
 
+    @Override
+    public String describe() {
+        return "Add reason: \"" + reason + "\"";
+    }
+
    
 }

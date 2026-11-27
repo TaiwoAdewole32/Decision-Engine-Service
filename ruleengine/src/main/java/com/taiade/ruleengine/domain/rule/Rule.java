@@ -1,65 +1,55 @@
 package com.taiade.ruleengine.domain.rule;
+
 import com.taiade.ruleengine.domain.condition.Condition;
-import com.taiade.ruleengine.domain.model.*;
+import com.taiade.ruleengine.domain.model.CaseData;
+
 import java.util.List;
+
 /**
  * Rule represents a business rule in the rule engine.
- * Each rule has:
- * - An ID
- * - A condition that determines if the rule matches
- * - A list of actions to perform if the rule matches
- * - A priority to determine the order of rule evaluation
- * - A flag to indicate if rule evaluation should stop on match
+ * Each rule has an ID, a human-readable description, a condition, actions to run on match,
+ * a priority (lower runs first) and a flag to stop evaluation after it matches.
  */
 public class Rule {
 
     private final String id;
+    private final String description;
     private final Condition condition;
     private final List<RuleAction> actions;
     private final int priority;
     private final boolean stopOnMatch;
 
     public Rule(String id, Condition condition, List<RuleAction> actions, int priority, boolean stopOnMatch) {
+        this(id, id, condition, actions, priority, stopOnMatch);
+    }
+
+    public Rule(String id, String description, Condition condition, List<RuleAction> actions,
+                int priority, boolean stopOnMatch) {
         this.id = id;
+        this.description = description;
         this.condition = condition;
-        this.actions = actions;
+        this.actions = List.copyOf(actions);
         this.priority = priority;
         this.stopOnMatch = stopOnMatch;
     }
 
-    public String getId() {
-        return id;
-    }
+    public String getId() { return id; }
+    public String getDescription() { return description; }
+    public Condition getCondition() { return condition; }
+    public List<RuleAction> getActions() { return actions; }
+    public int getPriority() { return priority; }
+    public boolean isStopOnMatch() { return stopOnMatch; }
 
-    public Condition getCondition() {
-        return condition;
-    }
-
-    public List<RuleAction> getActions() {
-        return actions;
-    }
-
-    public int getPriority() {
-        return priority;
-    }
-
-    public boolean isStopOnMatch() {
-        return stopOnMatch;
-    }
-
-    // Check if the rule matches given the case data
-    public boolean matches (CaseData data){
+    public boolean matches(CaseData data) {
         return condition.evaluate(data);
     }
 
-    // Apply all actions of the rule to the decision context
-    public void applyActions(DecisionContext context){
+    public void applyActions(DecisionContext context) {
         for (RuleAction action : actions) {
             action.apply(context);
         }
     }
 
-    // Explain the rule's condition and actions
     public String explain(CaseData data) {
         StringBuilder sb = new StringBuilder();
         sb.append("Rule ID: ").append(id).append("\n");
@@ -67,7 +57,7 @@ public class Rule {
         sb.append("Condition Explanation:\n").append(condition.explain(data)).append("\n");
         sb.append("Actions:\n");
         for (RuleAction action : actions) {
-            sb.append(" - ").append(action.getClass().getSimpleName()).append("\n");
+            sb.append(" - ").append(action.describe()).append("\n");
         }
         return sb.toString();
     }

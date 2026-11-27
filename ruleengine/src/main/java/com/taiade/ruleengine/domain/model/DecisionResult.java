@@ -1,76 +1,24 @@
 package com.taiade.ruleengine.domain.model;
-import com.taiade.ruleengine.domain.decision.Decision;
-import java.util.ArrayList;
-import java.util.List;
-import jakarta.validation.constraints.NotNull;
 
+import com.taiade.ruleengine.domain.decision.Decision;
+
+import java.util.List;
 
 /**
- * DecisionResult is the output of the rule engine after evaluating all rules against the provided case data.
- * It encapsulates the final decision, the cumulative score, reasons for the decision, and the IDs of the rules that were matched.
+ * Output of the rule engine: the final decision, the score that produced it, the reasons
+ * (used as adverse-action reasons when a loan is rejected), the rules that fired, and a full
+ * evaluation trace.
  */
-public class DecisionResult{
-
-    //The final decision (e.g., APPROVE, REJECT, REVIEW)
-    @NotNull
-    private Decision decision;
-
-    //The final total score after rules add/subtract points
-    @NotNull
-    private Integer score;
-
-    //Explanations for the decision
-    @NotNull
-    private List<String> reasons = new ArrayList<>();
-
-    //IDs of the rules that were matched during evaluation
-    @NotNull
-    private List<String> matchedRulesIDs = new ArrayList<>();
-
-    //Store detailed trace of each rule evaluation for debugging/auditing purposes
-    @NotNull
-    private List<TraceEntry> trace = new ArrayList<>();
-    
-    //Empty constructor needed for frameworks
-    public DecisionResult(){
-    
+public record DecisionResult(
+        Decision decision,
+        int score,
+        List<String> reasons,
+        List<String> matchedRuleIds,
+        List<TraceEntry> trace
+) {
+    public DecisionResult {
+        reasons = List.copyOf(reasons);
+        matchedRuleIds = List.copyOf(matchedRuleIds);
+        trace = List.copyOf(trace);
     }
-
-    //Create a result with a decision already set
-    public DecisionResult(Decision decision, Integer score, List<String> reasons, List<String> matchedRulesIDs, List<TraceEntry> trace) {
-        this.decision = decision;
-        this.score = score;
-        this.reasons = reasons;
-        this.matchedRulesIDs = matchedRulesIDs;
-        this.trace = trace;
-    }
-
-    public Decision getDecision() {
-        return decision;
-    }
-
-     public void setDecision(Decision decision) {
-        this.decision = decision;
-    }
-
-    public Integer getScore() {
-        return score;
-    }
-
-    public void setScore(Integer score) {
-        this.score = score;
-    }
-
-    public List<String> getReasons() {
-        return reasons;
-    }
-
-    public List<String> getMatchedRulesIDs() {
-        return matchedRulesIDs;
-    }
-
-    public List<TraceEntry> getTrace() {
-        return trace;
-    }
-
 }

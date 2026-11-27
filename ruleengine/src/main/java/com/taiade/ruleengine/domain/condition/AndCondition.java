@@ -2,21 +2,23 @@ package com.taiade.ruleengine.domain.condition;
 
 import com.taiade.ruleengine.domain.model.CaseData;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
+
 /**
  * AndCondition means all conditions must be true for the overall condition to be true.
  * Ex: age >= 18 AND income >= 50000
  */
 public class AndCondition implements Condition {
     private final List<Condition> conditions;
-    // Constructor
+
     public AndCondition(List<Condition> conditions) {
-        this.conditions = conditions;
+        this.conditions = List.copyOf(conditions);
     }
-    
+
     @Override
     public boolean evaluate(CaseData data) {
-        //If any condition is false, the AND condition is false
         for (Condition condition : conditions) {
             if (!condition.evaluate(data)) {
                 return false;
@@ -32,5 +34,12 @@ public class AndCondition implements Condition {
             explanation.append(" - ").append(condition.explain(data)).append("\n");
         }
         return explanation.toString();
+    }
+
+    @Override
+    public Set<ComparisonCondition.Field> referencedFields() {
+        Set<ComparisonCondition.Field> fields = EnumSet.noneOf(ComparisonCondition.Field.class);
+        conditions.forEach(c -> fields.addAll(c.referencedFields()));
+        return fields;
     }
 }

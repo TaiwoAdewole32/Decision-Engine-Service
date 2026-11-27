@@ -1,49 +1,34 @@
 package com.taiade.ruleengine.domain.model;
-import jakarta.validation.constraints.*;
+
 /**
- * CaseData is the input to the rule engine. It contains all relevant information about a loan application
- * that rules will evaluate to arrive at a decision.
+ * CaseData is the ONLY input the rule engine can see.
+ *
+ * <p>Design decision: protected characteristics (race, ethnicity, sex) are deliberately
+ * NOT part of this class. They live in {@link ApplicantDemographics}, which is stored next to
+ * the decision for auditing but is never passed to the engine. Because rules can only read
+ * fields exposed through {@code ComparisonCondition.Field}, no rule can be written that keys
+ * off a protected attribute directly.
  */
-public class CaseData{
-    
-    @NotNull
-    private String applicantID;
+public class CaseData {
 
-    @NotNull
-    @Min(18)
-    private Integer age;
+    private final String applicantID;
+    private final Integer age;
+    private final Integer income;
+    private final Integer creditScore;
+    private final Double debtToIncome;
+    private final Boolean hasLatePayments;
+    private final Integer requestedAmount;
+    private final LoanPurpose loanPurpose;
+    private final EmploymentStatus employmentStatus;
 
-    @NotNull
-    @Min(0)
-    private Integer income;
-    @NotNull
-    @Min(300)
-    @Max(850)
-    private Integer creditScore;
+    public CaseData(String applicantID, Integer age, Integer income, Integer creditScore,
+                    Double debtToIncome, Boolean hasLatePayments, Integer requestedAmount) {
+        this(applicantID, age, income, creditScore, debtToIncome, hasLatePayments, requestedAmount, null, null);
+    }
 
-    @NotNull
-    @DecimalMin("0.0")
-    @DecimalMax("1.0")
-    private Double debtToIncome;
-
-    @NotNull
-    private Boolean hasLatePayments;
-
-    @NotNull
-    @Min(1)
-    private Integer requestedAmount;
-
-    //Add these groups later on and modify student test cases accordingly
-    // @NotNull
-    // private String loanPurpose;
-
-    // @NotNull
-    // private String employmentStatus;
-
-    // @NotNull
-    // private Integer demographicGroup;
-    
-    public CaseData(String applicantID, Integer age, Integer income, Integer creditScore, Double debtToIncome, Boolean hasLatePayments, Integer requestedAmount) {
+    public CaseData(String applicantID, Integer age, Integer income, Integer creditScore,
+                    Double debtToIncome, Boolean hasLatePayments, Integer requestedAmount,
+                    LoanPurpose loanPurpose, EmploymentStatus employmentStatus) {
         this.applicantID = applicantID;
         this.age = age;
         this.income = income;
@@ -51,63 +36,25 @@ public class CaseData{
         this.debtToIncome = debtToIncome;
         this.hasLatePayments = hasLatePayments;
         this.requestedAmount = requestedAmount;
+        this.loanPurpose = loanPurpose;
+        this.employmentStatus = employmentStatus;
     }
 
-    
-    // Getters and setters
-    public String getApplicantId() {
-        return applicantID;
-    }
+    public String getApplicantId() { return applicantID; }
+    public Integer getAge() { return age; }
+    public Integer getIncome() { return income; }
+    public Integer getCreditScore() { return creditScore; }
+    public Double getDebtToIncome() { return debtToIncome; }
+    public Boolean getHasLatePayments() { return hasLatePayments; }
+    public Integer getRequestedAmount() { return requestedAmount; }
+    public LoanPurpose getLoanPurpose() { return loanPurpose; }
+    public EmploymentStatus getEmploymentStatus() { return employmentStatus; }
 
-    public void setApplicantId(String applicantID) {
-        this.applicantID = applicantID;
-    }
-
-    public Integer getAge() {
-        return age;
-    }
-
-    public void setAge(Integer age) {
-        this.age = age;
-    }
-
-    public Integer getIncome() {
-        return income;
-    }
-
-    public void setIncome(Integer income) {
-        this.income = income;
-    }
-
-    public Integer getCreditScore() {
-        return creditScore;
-    }
-
-    public void setCreditScore(Integer creditScore) {
-        this.creditScore = creditScore;
-    }
-
-    public Double getDebtToIncome() {
-        return debtToIncome;
-    }
-
-    public void setDebtToIncome(Double debtToIncome) {
-        this.debtToIncome = debtToIncome;
-    }
-
-    public Boolean getHasLatePayments() {
-        return hasLatePayments;
-    }
-
-    public void setHasLatePayments(Boolean hasLatePayments) {
-        this.hasLatePayments = hasLatePayments;
-    }
-
-    public Integer getRequestedAmount() {
-        return requestedAmount;
-    }
-
-    public void setRequestedAmount(Integer requestedAmount) {
-        this.requestedAmount = requestedAmount;
+    /** Derived feature: requested amount as a fraction of annual income. Null if income is 0 or missing. */
+    public Double getLoanToIncome() {
+        if (income == null || income == 0 || requestedAmount == null) {
+            return null;
+        }
+        return requestedAmount / (double) income;
     }
 }
