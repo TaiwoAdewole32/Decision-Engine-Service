@@ -1,0 +1,14 @@
+{
+  "applicantId": "ex-review-dti",
+  "age": 35,
+  "income": 88000,
+  "creditScore": 690,
+  "debtToIncome": 0.4,
+  "hasLatePayments": false,
+  "requestedAmount": 315000,
+  "propertyValue": 350000,
+  "loanTermMonths": 360,
+  "loanPurpose": "HOME_PURCHASE",
+  "loanType": "CONVENTIONAL",
+  "employmentStatus": "EMPLOYED"
+}

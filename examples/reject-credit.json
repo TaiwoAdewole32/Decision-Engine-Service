@@ -1,0 +1,14 @@
+{
+  "applicantId": "ex-reject-credit",
+  "age": 35,
+  "income": 96000,
+  "creditScore": 560,
+  "debtToIncome": 0.25,
+  "hasLatePayments": false,
+  "requestedAmount": 280000,
+  "propertyValue": 350000,
+  "loanTermMonths": 360,
+  "loanPurpose": "HOME_PURCHASE",
+  "loanType": "CONVENTIONAL",
+  "employmentStatus": "EMPLOYED"
+}

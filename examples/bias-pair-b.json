@@ -1,0 +1,18 @@
+{
+  "applicantId": "ex-bias-b",
+  "age": 35,
+  "income": 96000,
+  "creditScore": 700,
+  "debtToIncome": 0.38,
+  "hasLatePayments": false,
+  "requestedAmount": 280000,
+  "propertyValue": 350000,
+  "loanTermMonths": 360,
+  "loanPurpose": "HOME_PURCHASE",
+  "loanType": "CONVENTIONAL",
+  "employmentStatus": "EMPLOYED",
+  "demographics": {
+    "raceEthnicity": "BLACK_OR_AFRICAN_AMERICAN",
+    "sex": "FEMALE"
+  }
+}

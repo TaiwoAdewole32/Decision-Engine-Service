@@ -1,0 +1,14 @@
+{
+  "applicantId": "ex-reject-weak",
+  "age": 35,
+  "income": 62000,
+  "creditScore": 610,
+  "debtToIncome": 0.47,
+  "hasLatePayments": true,
+  "requestedAmount": 340000,
+  "propertyValue": 350000,
+  "loanTermMonths": 360,
+  "loanPurpose": "HOME_PURCHASE",
+  "loanType": "FHA",
+  "employmentStatus": "EMPLOYED"
+}
