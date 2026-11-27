@@ -26,9 +26,15 @@ public class ComparisonCondition implements Condition {
         DEBT_TO_INCOME(CaseData::getDebtToIncome, false),
         HAS_LATE_PAYMENTS(CaseData::getHasLatePayments, false),
         REQUESTED_AMOUNT(CaseData::getRequestedAmount, false),
+        PROPERTY_VALUE(CaseData::getPropertyValue, false),
         LOAN_TO_INCOME(CaseData::getLoanToIncome, false),
+        LOAN_TO_VALUE(CaseData::getLoanToValue, false),
+        LOAN_TERM_MONTHS(CaseData::getLoanTermMonths, false),
         LOAN_PURPOSE(CaseData::getLoanPurpose, false),
-        EMPLOYMENT_STATUS(CaseData::getEmploymentStatus, false);
+        LOAN_TYPE(CaseData::getLoanType, false),
+        EMPLOYMENT_STATUS(CaseData::getEmploymentStatus, false),
+        /** Approval probability from the HMDA-trained model; null when the ML service was unavailable. */
+        MODEL_APPROVAL_PROBABILITY(CaseData::getModelApprovalProbability, false);
 
         private final Function<CaseData, Object> extractor;
         private final boolean sensitive;
@@ -60,11 +66,16 @@ public class ComparisonCondition implements Condition {
     @Override
     public boolean evaluate(CaseData caseData) {
         Object actualValue = field.extract(caseData);
+        if (operator == Operator.IS_MISSING) {
+            return actualValue == null;
+        }
         if (actualValue == null) {
             return false;
         }
 
         return switch (operator) {
+            case IS_MISSING -> false; // handled above
+
             case EQUALS -> valuesEqual(actualValue, expectedValue);
             case NOT_EQUALS -> !valuesEqual(actualValue, expectedValue);
             case GREATER_THAN -> compareNumbers(actualValue, expectedValue) > 0;
@@ -79,7 +90,8 @@ public class ComparisonCondition implements Condition {
     @Override
     public String explain(CaseData caseData) {
         Object actualValue = field.extract(caseData);
-        return "Checked " + field + " " + operator + " " + expectedValue + " (actual value: " + actualValue + ")";
+        String expected = operator == Operator.IS_MISSING ? "" : " " + expectedValue;
+        return "Checked " + field + " " + operator + expected + " (actual value: " + actualValue + ")";
     }
 
     @Override

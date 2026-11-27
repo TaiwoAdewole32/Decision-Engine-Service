@@ -1,12 +1,15 @@
 {
   "applicantId": "sarah251",
   "age": 35,
-  "income": 81000,
+  "income": 96000,
   "creditScore": 750,
   "debtToIncome": 0.25,
   "hasLatePayments": false,
-  "requestedAmount": 20000,
-  "loanPurpose": "AUTO",
+  "requestedAmount": 280000,
+  "propertyValue": 350000,
+  "loanTermMonths": 360,
+  "loanPurpose": "HOME_PURCHASE",
+  "loanType": "CONVENTIONAL",
   "employmentStatus": "EMPLOYED",
   "demographics": {
     "raceEthnicity": "BLACK_OR_AFRICAN_AMERICAN",

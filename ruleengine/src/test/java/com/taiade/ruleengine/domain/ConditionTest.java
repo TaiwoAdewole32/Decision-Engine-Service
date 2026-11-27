@@ -5,6 +5,7 @@ import com.taiade.ruleengine.domain.condition.ComparisonCondition.Field;
 import com.taiade.ruleengine.domain.model.CaseData;
 import com.taiade.ruleengine.domain.model.EmploymentStatus;
 import com.taiade.ruleengine.domain.model.LoanPurpose;
+import com.taiade.ruleengine.domain.model.LoanType;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumSet;
@@ -14,8 +15,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ConditionTest {
 
-    private final CaseData data = new CaseData("applicant123", 30, 60000, 720, 0.35, false, 15000,
-            LoanPurpose.AUTO, EmploymentStatus.EMPLOYED);
+    private final CaseData data = CaseData.builder()
+            .applicantId("applicant123").age(30).income(60000).creditScore(720).debtToIncome(0.35)
+            .hasLatePayments(false).requestedAmount(15000).propertyValue(20000).loanTermMonths(360)
+            .loanPurpose(LoanPurpose.HOME_PURCHASE).loanType(LoanType.FHA).employmentStatus(EmploymentStatus.EMPLOYED)
+            .build();
 
     @Test
     void comparisonOperators() {
@@ -33,17 +37,38 @@ class ConditionTest {
     @Test
     void equalsComparesNumbersByValueAndEnumsByName() {
         assertTrue(new ComparisonCondition(Field.AGE, Operator.EQUALS, 30.0).evaluate(data));
-        assertTrue(new ComparisonCondition(Field.LOAN_PURPOSE, Operator.EQUALS, LoanPurpose.AUTO).evaluate(data));
-        assertTrue(new ComparisonCondition(Field.LOAN_PURPOSE, Operator.EQUALS, "AUTO").evaluate(data));
+        assertTrue(new ComparisonCondition(Field.LOAN_PURPOSE, Operator.EQUALS, LoanPurpose.HOME_PURCHASE).evaluate(data));
+        assertTrue(new ComparisonCondition(Field.LOAN_PURPOSE, Operator.EQUALS, "HOME_PURCHASE").evaluate(data));
+        assertTrue(new ComparisonCondition(Field.LOAN_TYPE, Operator.NOT_EQUALS, LoanType.VA).evaluate(data));
     }
 
     @Test
-    void derivedLoanToIncome() {
+    void derivedLoanToIncomeAndLoanToValue() {
         assertEquals(0.25, data.getLoanToIncome(), 1e-9);
+        assertEquals(0.75, data.getLoanToValue(), 1e-9);
         assertTrue(new ComparisonCondition(Field.LOAN_TO_INCOME, Operator.LESS_THAN, 0.3).evaluate(data));
-        CaseData zeroIncome = new CaseData("z", 30, 0, 700, 0.1, false, 1000);
-        assertNull(zeroIncome.getLoanToIncome());
-        assertFalse(new ComparisonCondition(Field.LOAN_TO_INCOME, Operator.LESS_THAN, 1).evaluate(zeroIncome));
+        assertTrue(new ComparisonCondition(Field.LOAN_TO_VALUE, Operator.LESS_THAN_OR_EQUALS, 0.80).evaluate(data));
+
+        CaseData zeroes = data.toBuilder().income(0).propertyValue(0).build();
+        assertNull(zeroes.getLoanToIncome());
+        assertNull(zeroes.getLoanToValue());
+        assertFalse(new ComparisonCondition(Field.LOAN_TO_INCOME, Operator.LESS_THAN, 1).evaluate(zeroes));
+    }
+
+    @Test
+    void isMissingMatchesOnlyNullValues() {
+        Condition noScore = new ComparisonCondition(Field.MODEL_APPROVAL_PROBABILITY, Operator.IS_MISSING, null);
+        assertTrue(noScore.evaluate(data));
+        assertFalse(noScore.evaluate(data.withModelApprovalProbability(0.9)));
+        assertEquals("Checked MODEL_APPROVAL_PROBABILITY IS_MISSING (actual value: null)", noScore.explain(data));
+    }
+
+    @Test
+    void withModelApprovalProbabilityReturnsACopy() {
+        CaseData scored = data.withModelApprovalProbability(0.42);
+        assertNull(data.getModelApprovalProbability());
+        assertEquals(0.42, scored.getModelApprovalProbability());
+        assertEquals(data.getCreditScore(), scored.getCreditScore());
     }
 
     @Test
@@ -94,7 +119,8 @@ class ConditionTest {
 
     @Test
     void nullFieldNeverMatches() {
-        CaseData missing = new CaseData("m", 30, 60000, 720, 0.35, false, 15000);
-        assertFalse(new ComparisonCondition(Field.LOAN_PURPOSE, Operator.EQUALS, "AUTO").evaluate(missing));
+        CaseData missing = data.toBuilder().loanPurpose(null).build();
+        assertFalse(new ComparisonCondition(Field.LOAN_PURPOSE, Operator.EQUALS, "HOME_PURCHASE").evaluate(missing));
+        assertFalse(new ComparisonCondition(Field.LOAN_PURPOSE, Operator.NOT_EQUALS, "REFINANCE").evaluate(missing));
     }
 }

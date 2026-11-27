@@ -1,4 +1,6 @@
+import json
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fairloan import features
@@ -7,6 +9,8 @@ from fairloan.train import TrainConfig, train
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 APPLICANT = {
     "loanAmount": 250_000,
@@ -39,6 +43,12 @@ def test_score_returns_probability(client: TestClient) -> None:
     body = resp.json()
     assert 0.0 <= body["approvalProbability"] <= 1.0
     assert body["threshold"] == 0.5
+
+
+def test_accepts_shared_contract_example(client: TestClient) -> None:
+    """The Java decision-api's HttpApprovalModelTest sends exactly this payload."""
+    example = json.loads((REPO_ROOT / "contracts" / "score-request.example.json").read_text())
+    assert client.post("/v1/score", json=example).status_code == 200
 
 
 def test_optional_fields_may_be_missing(client: TestClient) -> None:

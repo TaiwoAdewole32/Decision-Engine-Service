@@ -51,6 +51,18 @@ public class DecisionRecord {
     private String loanPurpose;
     @Column(name = "employment_status", nullable = false, length = 40)
     private String employmentStatus;
+    @Column(name = "property_value")
+    private Integer propertyValue;
+    @Column(name = "loan_type", length = 20)
+    private String loanType;
+    @Column(name = "loan_term_months")
+    private Integer loanTermMonths;
+
+    // ---- ML model (null when the service was unavailable) ----
+    @Column(name = "model_version", length = 100)
+    private String modelVersion;
+    @Column(name = "model_approval_probability")
+    private Double modelApprovalProbability;
 
     // ---- outputs ----
     @Column(name = "outcome", nullable = false, length = 10)
@@ -109,6 +121,23 @@ public class DecisionRecord {
         this.raceEthnicity = raceEthnicity;
         this.sex = sex;
     }
+
+    /** Mortgage-specific inputs and the model score, kept out of the long constructor. */
+    public DecisionRecord withMortgageDetails(Integer propertyValue, String loanType, Integer loanTermMonths,
+                                              String modelVersion, Double modelApprovalProbability) {
+        this.propertyValue = propertyValue;
+        this.loanType = loanType;
+        this.loanTermMonths = loanTermMonths;
+        this.modelVersion = modelVersion;
+        this.modelApprovalProbability = modelApprovalProbability;
+        return this;
+    }
+
+    public Integer getPropertyValue() { return propertyValue; }
+    public String getLoanType() { return loanType; }
+    public Integer getLoanTermMonths() { return loanTermMonths; }
+    public String getModelVersion() { return modelVersion; }
+    public Double getModelApprovalProbability() { return modelApprovalProbability; }
 
     public UUID getId() { return id; }
     public Instant getDecidedAt() { return decidedAt; }

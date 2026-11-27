@@ -1,0 +1,10 @@
+{
+  "loanAmount": 280000,
+  "income": 96000,
+  "debtToIncomeRatio": 0.25,
+  "loanToValueRatio": 0.8,
+  "propertyValue": 350000,
+  "loanTermMonths": 360,
+  "loanType": "CONVENTIONAL",
+  "loanPurpose": "HOME_PURCHASE"
+}

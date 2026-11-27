@@ -17,6 +17,7 @@
 	<properties>
 		<java.version>21</java.version>
 		<springdoc.version>3.0.0</springdoc.version>
+		<resilience4j.version>2.2.0</resilience4j.version>
 	</properties>
 
 	<dependencies>
@@ -56,6 +57,13 @@
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
 			<scope>runtime</scope>
+		</dependency>
+
+		<!-- Circuit breaker around the ML service (plain library; no Spring Boot starter needed) -->
+		<dependency>
+			<groupId>io.github.resilience4j</groupId>
+			<artifactId>resilience4j-circuitbreaker</artifactId>
+			<version>${resilience4j.version}</version>
 		</dependency>
 
 		<!-- OpenAPI docs + Swagger UI at /swagger-ui.html -->

@@ -9,6 +9,8 @@ import java.util.UUID;
 
 /**
  * @param reasons factors that hurt the application; on a REJECT these are the adverse-action reasons
+ * @param modelVersion ML model that scored the application, or null if the model was unavailable
+ * @param modelApprovalProbability that model's approval probability, or null if unavailable
  */
 public record DecisionResponse(
         UUID id,
@@ -19,6 +21,8 @@ public record DecisionResponse(
         List<String> matchedRuleIds,
         List<TraceEntry> trace,
         String ruleSetVersion,
+        String modelVersion,
+        Double modelApprovalProbability,
         Instant decidedAt
 ) {
 }
